@@ -132,13 +132,13 @@ export default function App() {
               <h1>Will you be my girlfriend?</h1>
 
               <div className="button-area">
-                <button
+                {/* <button
                   className="yes-btn"
                   disabled={yesLocked}
                   onClick={sayYes}
                 >
                   {yesLocked ? "Yay! Sending... 💕" : "Yes, I will 💖"}
-                </button>
+                </button> */}
 
                 <motion.button
                   className="no-btn"
