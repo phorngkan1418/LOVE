@@ -80,10 +80,10 @@ export default function App() {
         fromName: YOUR_NAME,
       });
 
-      setSendStatus("Answer sent to Telegram 💖");
+      setSendStatus("");
     } catch (error) {
       console.error(error);
-      setSendStatus("She said YES 💖 but Telegram failed.");
+      setSendStatus("");
     }
 
     setTimeout(() => {
