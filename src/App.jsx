@@ -71,7 +71,7 @@ export default function App() {
 
     yesClickedRef.current = true;
     setYesLocked(true);
-    setSendStatus("Sending answer to Telegram... 💌");
+    setSendStatus("💌");
 
     try {
       await sendAnswerToTelegram({
