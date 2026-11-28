@@ -1,51 +1,81 @@
+
 import React, { useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Heart, Send } from "lucide-react";
 import { sendAnswerToTelegram } from "./telegram";
+import "./styles.css";
 
-const YOUR_NAME = "KAN";
-const HER_NAME = "RY";
+const YOUR_NAME = "Kan";
+const HER_NAME = "Kun Savary";
+
+const noTexts = [
+  "No 😳",
+  "Catch me first 🙈",
+  "Are you sure? 🥺",
+  "Too slow! 💨",
+  "Think again 💗",
+  "You can't catch me!",
+];
 
 function FloatingHearts() {
   const hearts = useMemo(
     () =>
-      Array.from({ length: 24 }, (_, i) => ({
+      Array.from({ length: 22 }, (_, i) => ({
         id: i,
         left: Math.random() * 100,
-        delay: Math.random() * 4,
-        duration: 5 + Math.random() * 6,
-        size: 14 + Math.random() * 24,
+        delay: Math.random() * 8,
+        duration: 7 + Math.random() * 7,
+        size: 12 + Math.random() * 20,
       })),
     []
   );
 
   return (
-    <div className="floating-area">
+    <div className="floating-area" aria-hidden="true">
       {hearts.map((heart) => (
-        <motion.div
+        <motion.span
           key={heart.id}
           className="floating-heart"
           style={{
             left: `${heart.left}%`,
-            bottom: -40,
             fontSize: heart.size,
           }}
+          initial={{ y: 0, opacity: 0 }}
           animate={{
-            y: [0, -760],
-            opacity: [0, 1, 0],
-            rotate: [0, 18, -12],
+            y: -950,
+            opacity: [0, 0.65, 0.65, 0],
+            rotate: [0, 20, -15, 10],
           }}
           transition={{
             duration: heart.duration,
             delay: heart.delay,
             repeat: Infinity,
-            ease: "easeInOut",
+            ease: "linear",
           }}
         >
           ♥
-        </motion.div>
+        </motion.span>
       ))}
     </div>
+  );
+}
+
+function HeartBadge({ success = false }) {
+  return (
+    <motion.div
+      className="heart-badge"
+      animate={{
+        scale: [1, 1.07, 1],
+        rotate: [0, 4, -4, 0],
+      }}
+      transition={{
+        duration: success ? 1.5 : 2.2,
+        repeat: Infinity,
+        ease: "easeInOut",
+      }}
+    >
+      {success ? "💍" : "💖"}
+    </motion.div>
   );
 }
 
@@ -54,13 +84,18 @@ export default function App() {
 
   const [accepted, setAccepted] = useState(false);
   const [yesLocked, setYesLocked] = useState(false);
+  const [telegramSent, setTelegramSent] = useState(false);
   const [sendStatus, setSendStatus] = useState("");
   const [noPosition, setNoPosition] = useState({ x: 0, y: 0 });
   const [runCount, setRunCount] = useState(0);
 
   const runAway = () => {
-    const x = Math.round(Math.random() * 320 - 160);
-    const y = Math.round(Math.random() * 220 - 110);
+    const isMobile = window.innerWidth < 520;
+    const maxX = isMobile ? 75 : 125;
+    const maxY = isMobile ? 55 : 75;
+
+    const x = Math.round(Math.random() * maxX * 2 - maxX);
+    const y = Math.round(Math.random() * maxY * 2 - maxY);
 
     setNoPosition({ x, y });
     setRunCount((count) => count + 1);
@@ -71,7 +106,7 @@ export default function App() {
 
     yesClickedRef.current = true;
     setYesLocked(true);
-    setSendStatus("💌");
+    setSendStatus("Sending love...");
 
     try {
       await sendAnswerToTelegram({
@@ -80,27 +115,22 @@ export default function App() {
         fromName: YOUR_NAME,
       });
 
-      setSendStatus("");
+      setTelegramSent(true);
     } catch (error) {
-      console.error(error);
-      setSendStatus("");
+      console.error("", error);
+      setTelegramSent(false);
     }
 
     setTimeout(() => {
       setAccepted(true);
-    }, 700);
+    }, 800);
   };
-
-  const noTexts = [
-    "No 😳",
-    "Catch me first 🙈",
-    "Are you sure? 🥺",
-    "NO  💨",
-    "WHY NOT 💖",
-  ];
 
   return (
     <div className="app">
+      <div className="background-glow glow-one" />
+      <div className="background-glow glow-two" />
+
       <FloatingHearts />
 
       <main className="center">
@@ -109,38 +139,58 @@ export default function App() {
             <motion.section
               key="question"
               className="card"
-              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              initial={{ opacity: 0, scale: 0.92, y: 30 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: -20 }}
+              exit={{ opacity: 0, scale: 0.95, y: -25 }}
+              transition={{ duration: 0.65, ease: "easeOut" }}
             >
-              <motion.div
-                className="heart-badge"
-                animate={{
-                  scale: [1, 1.08, 1],
-                  rotate: [0, 3, -3, 0],
-                }}
-                transition={{
-                  repeat: Infinity,
-                  duration: 1.8,
-                }}
-              >
-                💖
-              </motion.div>
+              <div className="top-label">
+                <Sparkles size={15} />
+                <span>A LITTLE SOMETHING FOR YOU</span>
+                <Sparkles size={15} />
+              </div>
 
-              <p className="for-text">For {HER_NAME}</p>
+              <HeartBadge />
 
-              <h1>Will you be my girlfriend?</h1>
+              <p className="for-text">EXCLUSIVELY FOR</p>
+              <h2 className="her-name">{HER_NAME}</h2>
+
+              <div className="separator">
+                <span />
+                <Heart size={13} fill="currentColor" />
+                <span />
+              </div>
+
+              <h1 className="main-heading">
+                Will you be
+                <br />
+                my <em>girlfriend?</em>
+              </h1>
+
+              <p className="description">
+                Some people make ordinary moments feel extraordinary.
+                And somehow, you've become that special person to me.
+              </p>
+
+              <p className="question-note">
+                So, there's just one question...
+              </p>
 
               <div className="button-area">
-                <button
+                <motion.button
+                  type="button"
                   className="yes-btn"
                   disabled={yesLocked}
                   onClick={sayYes}
+                  whileHover={!yesLocked ? { scale: 1.06, y: -3 } : {}}
+                  whileTap={!yesLocked ? { scale: 0.96 } : {}}
                 >
-                  {yesLocked ? "Yay!  💕" : "Yes, I will 💖"}
-                </button>
+                  <Heart size={17} fill="currentColor" />
+                  {yesLocked ? "Sending love..." : "Yes, absolutely!"}
+                </motion.button>
 
                 <motion.button
+                  type="button"
                   className="no-btn"
                   onMouseEnter={runAway}
                   onFocus={runAway}
@@ -155,12 +205,12 @@ export default function App() {
                   animate={{
                     x: noPosition.x,
                     y: noPosition.y,
-                    rotate: runCount % 2 ? 8 : -8,
+                    rotate: runCount % 2 === 0 ? -4 : 4,
                   }}
                   transition={{
                     type: "spring",
                     stiffness: 260,
-                    damping: 14,
+                    damping: 15,
                   }}
                 >
                   {noTexts[Math.min(runCount, noTexts.length - 1)]}
@@ -170,9 +220,11 @@ export default function App() {
               {sendStatus && (
                 <motion.p
                   className="status"
+                  role="status"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                 >
+                  <Send size={14} />
                   {sendStatus}
                 </motion.p>
               )}
@@ -180,45 +232,78 @@ export default function App() {
               {runCount > 0 && (
                 <motion.p
                   className="hint"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
                 >
-                  Hehe, the No button escaped.Please YES ,I'm waiting for you
-                  💘
+                  Hehe... the No button is a little shy. 🙈
+                  <br />
+                  Maybe your heart knows the answer already? 💗
                 </motion.p>
               )}
+
+              <div className="card-footer">
+                Made with <Heart size={12} fill="currentColor" /> by {YOUR_NAME}
+              </div>
             </motion.section>
           ) : (
             <motion.section
               key="accepted"
               className="card success-card"
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              initial={{ opacity: 0, scale: 0.88, y: 30 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0 }}
+              transition={{ duration: 0.75, ease: "easeOut" }}
             >
-              <motion.div
-                className="heart-badge"
-                animate={{ scale: [1, 1.15, 1] }}
-                transition={{ repeat: Infinity, duration: 1.4 }}
-              >
-                💍
-              </motion.div>
+              <div className="top-label">
+                <Sparkles size={15} />
+                <span>A BEAUTIFUL NEW BEGINNING</span>
+                <Sparkles size={15} />
+              </div>
 
-              <h1>YES! 💖</h1>
+              <HeartBadge success />
 
-              <p className="subtitle big-subtitle">
-                You just made my heart the happiest place in the world.
+              <p className="success-kicker"> your heart knows the answer already YES!</p>
+
+              <h1 className="success-heading">
+                You just made me
+                <br />
+                the happiest. <em>💖</em>
+              </h1>
+
+              <div className="separator">
+                <span />
+                <Heart size={13} fill="currentColor" />
+                <span />
+              </div>
+
+              <p className="description success-description">
+                I may not have all the perfect words, but I promise
+                to keep showing up with honesty, patience, laughter,
+                and care — one day at a time.
               </p>
 
               <div className="love-note">
-                <Sparkles size={22} />
-                <p className="subtitle big-subtitle">
-                  From this moment, I promise to make you smile, care for you,
-                  and keep choosing you every day.
+                <Sparkles size={20} />
+                <p>
+                  Here's to beautiful memories, little moments,
+                  endless smiles, and a story that we get to write together.
                 </p>
               </div>
 
-              <p className="from-text">With love, {YOUR_NAME}</p>
+              <p className="from-text">
+                With all my love,
+                <br />
+                <strong>{YOUR_NAME}</strong>
+              </p>
+
+              <div className="telegram-note">
+                {telegramSent
+                  ? "💗 Your beautiful answer is sent to me."
+                  : "💗 Your beautiful answer is saved here."}
+              </div>
+
+              <div className="card-footer">
+                Forever grateful for this moment.
+              </div>
             </motion.section>
           )}
         </AnimatePresence>
