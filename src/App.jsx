@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import { sendAnswerToTelegram } from "./telegram";
 
-const YOUR_NAME = "KANFORLIDA";
+const YOUR_NAME = "KAN";
 const HER_NAME = "LIDA";
 
 function FloatingHearts() {
@@ -132,13 +132,13 @@ export default function App() {
               <h1>Will you be my girlfriend?</h1>
 
               <div className="button-area">
-                {/* <button
+                <button
                   className="yes-btn"
                   disabled={yesLocked}
                   onClick={sayYes}
                 >
-                  {yesLocked ? "Yay! Sending... 💕" : "Yes, I will 💖"}
-                </button> */}
+                  {yesLocked ? "Yay!  💕" : "Yes, I will 💖"}
+                </button>
 
                 <motion.button
                   className="no-btn"
