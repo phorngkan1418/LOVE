@@ -4,7 +4,7 @@ import { Sparkles } from "lucide-react";
 import { sendAnswerToTelegram } from "./telegram";
 
 const YOUR_NAME = "KAN";
-const HER_NAME = "LIDA";
+const HER_NAME = "RY";
 
 function FloatingHearts() {
   const hearts = useMemo(
